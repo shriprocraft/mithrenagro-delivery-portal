@@ -19,8 +19,9 @@ export function apiUrl(path: string): string {
 }
 
 // Free ngrok tunnels answer browser GET requests with their own HTML warning page unless this header is
-// sent; with it, requests reach the backend. Harmless when the backend isn't behind ngrok.
-const BACKEND_HEADERS = { "ngrok-skip-browser-warning": "true" } as const;
+// sent, so it goes only to an ngrok backend. The real server (api.mithrenagro.com) refuses unknown
+// headers in its CORS check, so nothing extra is sent there.
+const BACKEND_HEADERS: Record<string, string> = /ngrok/i.test(API_BASE_URL) ? { "ngrok-skip-browser-warning": "true" } : {};
 
 export class ApiRequestError extends Error {
   constructor(
